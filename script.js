@@ -47,7 +47,7 @@ window.addEventListener("keydown",e=>{
  const key=e.key.toLowerCase();
  if(key==="e"||key===" "){e.preventDefault();if(!e.repeat)interact();return;}
  const dir=keyDirections[key];if(!dir)return;
- if(e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement)return;
+ if(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || e.target.isContentEditable)return;
  e.preventDefault();movePlayer(dir[0],dir[1]);
 });
 kitchen.addEventListener("click",e=>{
