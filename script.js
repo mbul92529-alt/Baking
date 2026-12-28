@@ -12,7 +12,26 @@ function steam(){$("interaction").innerHTML='<div class="steam-control"><div cla
 function decorate(){let t=[["🍓","Strawberry"],["🍫","Chocolate"],["🍒","Cherry"],["🫐","Blueberry"],["🥥","Coconut"],["🍯","Honey"]];$("interaction").innerHTML='<div style="text-align:center;font-size:58px;margin-bottom:10px" id="cake">🎂<div id="garnish" style="font-size:22px;letter-spacing:5px;min-height:28px"></div></div><div class="toppings">'+t.map((x,i)=>'<button class="topping" data-t="'+i+'" title="'+x[1]+'">'+x[0]+'</button>').join("")+'</div><div style="text-align:center;margin-top:12px"><button class="big-button" id="serve" disabled>SERVE MY CAKE ♡</button></div>';$("hint").textContent="Pilih minimal dua topping untuk menghias kue.";document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{let i=+b.dataset.t;if(selected.has(i)){selected.delete(i);b.classList.remove("selected")}else{selected.add(i);b.classList.add("selected")}$("garnish").textContent=[...selected].map(x=>t[x][0]).join(" ");$("serve").disabled=selected.size<2;sound()});$("serve").onclick=()=>{score+=selected.size*10;complete()}}
 function advance(points){score+=points;step++;setStage()}
 // Explicit public entry point for the independent start-button fallback.
-window.startSweetBakery=function(){if(step!==0)return false;score+=10;step=1;setStage();return true;};
+window.startSweetBakery=function(){
+ try{
+  if(step!==0)return false;
+  score+=10;step=1;setStage();
+  return true;
+ }catch(err){
+  const box=document.getElementById("description");
+  if(box)box.textContent="Game error: "+(err&&err.message?err.message:String(err));
+  console.error("Sweet Bakery start error:",err);
+  return false;
+ }
+};
+// Capture start activation even when the button is recreated by the game UI.
+document.addEventListener("click",function(e){
+ const button=e.target&&e.target.closest?e.target.closest("#go,#startBtn"):null;
+ if(!button)return;
+ e.preventDefault();
+ e.stopPropagation();
+ window.startSweetBakery();
+},true);
 let customersServed=0,coins=0,queue=[],patienceTimer=null;
 const products=[["🍰","Banana Cake",35],["🧁","Cupcake",20],["🍩","Donut",18],["🥐","Croissant",25],["🍪","Cookies",15],["☕","Coffee",12]];
 const guests=[["👩🏻","Mia"],["👨🏽","Leo"],["👵🏻","Nana"],["👩🏾","Ayu"],["👨🏻","Ben"],["👩🏼","Lily"],["👨🏾","Kai"],["👩🏻‍🦰","Emma"],["🧔🏻","Noah"],["👩🏽","Zara"],["👨🏼","Evan"],["👩🏿","Nia"]];
