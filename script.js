@@ -21,3 +21,16 @@ function finishShop(){clearInterval(patienceTimer);$("stageName").textContent="B
 function complete(){clearInterval(steamTimer);hud();$("progressFill").style.width="100%";$("progressCount").textContent="100%";$("taskProgress").textContent="CAKE READY";$("modalEmoji").textContent="🎂";$("modalTitle").textContent="Your cake is ready!";$("modalText").textContent="Now open your bakery and serve the long line of hungry customers."; $("playAgain").textContent="OPEN CUSTOMER COUNTER 🛎️";$("playAgain").onclick=openShop;$("modal").classList.remove("hidden");}
 function restart(){clearInterval(steamTimer);clearInterval(patienceTimer);step=0;score=0;coins=0;customersServed=0;queue=[];$("playAgain").textContent="PLAY AGAIN ↻";$("playAgain").onclick=restart;drawQueue();setStage();$("modal").classList.add("hidden")}
 $("restartBtn").onclick=restart;$("playAgain").onclick=restart;$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇"};setStage();
+/* Free movement: walk around the bakery with WASD / arrow keys */
+let playerX=39,playerY=39;const heldKeys=new Set();let moveLoop=null;
+function placePlayer(){const el=$("character");el.style.left=playerX+"%";el.style.top=playerY+"%";}
+function movePlayer(dx,dy){playerX=Math.max(2,Math.min(82,playerX+dx));playerY=Math.max(12,Math.min(57,playerY+dy));placePlayer();$("character").classList.add("walking");}
+function stopWalk(){ $("character").classList.remove("walking");}
+function startMoveLoop(){if(moveLoop)return;moveLoop=setInterval(()=>{let dx=0,dy=0;if(heldKeys.has("ArrowLeft")||heldKeys.has("a"))dx-=.8;if(heldKeys.has("ArrowRight")||heldKeys.has("d"))dx+=.8;if(heldKeys.has("ArrowUp")||heldKeys.has("w"))dy-=.8;if(heldKeys.has("ArrowDown")||heldKeys.has("s"))dy+=.8;if(dx||dy)movePlayer(dx,dy);else stopWalk();},16);}
+function interact(){const nearCounter=playerY>43;if(nearCounter){let btn=$("go")||$("serve")||$("steamBtn")||$("newDay");if(btn&&!btn.disabled){btn.click();return;}const first=$("interaction").querySelector(".ingredient:not(.done),.round-action,.product-choice");if(first)first.click();}else{$("speech").textContent="Walk closer to the counter to interact!";}}
+document.addEventListener("keydown",e=>{let k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(k==="e"||k===" "){if(!e.repeat)interact();return;}if(["w","a","s","d","arrowup","arrowdown","arrowleft","arrowright"].includes(k)){heldKeys.add(k);startMoveLoop();}});
+document.addEventListener("keyup",e=>{heldKeys.delete(e.key.toLowerCase());if(!heldKeys.size)stopWalk();});
+window.addEventListener("blur",()=>{heldKeys.clear();stopWalk();});
+document.querySelectorAll(".mobile-pad [data-dir]").forEach(b=>{const map={up:"w",down:"s",left:"a",right:"d"};const down=e=>{e.preventDefault();heldKeys.add(map[b.dataset.dir]);startMoveLoop();};const up=e=>{e.preventDefault();heldKeys.delete(map[b.dataset.dir]);if(!heldKeys.size)stopWalk();};b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointerleave",up);b.addEventListener("pointercancel",up);});
+$("mobileInteract").addEventListener("click",interact);
+placePlayer();
