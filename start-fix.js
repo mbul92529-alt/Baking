@@ -9,19 +9,18 @@
     }
     box.textContent = "GAME ERROR: " + message;
   };
-
   window.addEventListener("error", event => showError(event.message || "JavaScript gagal dijalankan"));
-
-  // Capture the start action even if another game listener fails.
+  window.addEventListener("unhandledrejection", event => showError("Promise: " + (event.reason?.message || String(event.reason))));
   document.addEventListener("click", event => {
     const target = event.target instanceof Element ? event.target.closest("#go, #startBtn") : null;
     if (!target) return;
     event.preventDefault();
+    event.stopImmediatePropagation();
     target.blur();
-    if (typeof advance !== "function" || typeof step === "undefined") {
-      showError("Mesin game belum berhasil dimuat. Muat ulang halaman dan kirim screenshot pesan ini.");
-      return;
+    if (typeof window.startSweetBakery === "function") {
+      window.startSweetBakery();
+    } else {
+      showError("script.js belum termuat. Periksa koneksi atau cache, lalu muat ulang.");
     }
-    if (step === 0) advance(10);
   }, true);
 })();
