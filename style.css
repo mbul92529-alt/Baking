@@ -11,3 +11,12 @@
 .mobile-pad button{width:39px;height:36px;border:1px solid #fff;border-radius:10px;background:#fffaf0e8;color:#76564c;font-weight:900;font-size:15px;box-shadow:0 3px 0 #cfae9c;touch-action:none}
 .mobile-pad .mobile-interact{width:auto;padding:0 12px;font-size:9px;background:#e88f98;color:#fff}
 @media(max-width:650px){.character{transform:scale(.8);transform-origin:top left}.move-help{display:none}.mobile-pad{display:flex}}
+
+/* Interaction reliability fixes */
+.kitchen{isolation:isolate;touch-action:pan-y}
+.kitchen .character{z-index:6;pointer-events:none}
+.kitchen .counter{z-index:4}
+.game-panel,.game-panel button,.modal,.modal button{pointer-events:auto}
+.mobile-pad{z-index:9}
+.mobile-pad button{touch-action:none;user-select:none;-webkit-user-select:none}
+button{ -webkit-tap-highlight-color:transparent }
