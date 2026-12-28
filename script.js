@@ -1,35 +1,53 @@
-const stages = [
- {kicker:"STAGE 01 · PREPARATION",title:"Prepare your ingredients",description:"Sebelum mulai, pastikan semua bahan sudah ditimbang dan siap digunakan.",emoji:"🧺",caption:"MEASURE WITH CARE",question:"Apa yang sebaiknya dilakukan sebelum mencampur adonan?",choices:["Menimbang dan menyiapkan semua bahan","Langsung memasukkan semua bahan ke loyang","Memanaskan minyak di wajan"],answer:0,hint:"Mise en place berarti menyiapkan dan mengukur bahan sebelum mulai memasak.",success:"Bagus! Semua bahan sudah siap. Sekarang kita mulai mengolah pisang."},
- {kicker:"STAGE 02 · MASH",title:"Mash the bananas",description:"Pisang matang memberi rasa manis dan aroma alami pada kue.",emoji:"🍌",caption:"MASH UNTIL SMOOTH",question:"Bagaimana cara menyiapkan pisang untuk adonan?",choices:["Haluskan dengan garpu sampai lembut","Potong menjadi dadu besar","Masukkan pisang utuh"],answer:0,hint:"Pisang yang dihaluskan akan lebih mudah menyatu dengan bahan basah.",success:"Perfect! Pisang halus siap dicampurkan."},
- {kicker:"STAGE 03 · MIX",title:"Mix the wet ingredients",description:"Campurkan telur dan gula, lalu masukkan pisang halus serta minyak.",emoji:"🥣",caption:"MIX IT GENTLY",question:"Urutan yang tepat untuk bahan basah adalah…",choices:["Tepung lalu pisang utuh","Telur dan gula, kemudian pisang dan minyak","Baking powder dan minyak saja"],answer:1,hint:"Campurkan bahan basah terlebih dahulu sebelum memasukkan campuran tepung.",success:"Adonan basah siap! Berikutnya, masukkan bahan kering."},
- {kicker:"STAGE 04 · FOLD",title:"Fold in the dry ingredients",description:"Ayak tepung, baking powder, dan garam. Aduk perlahan sampai tidak ada tepung kering.",emoji:"🥄",caption:"FOLD, DON'T OVERMIX",question:"Bagaimana cara mengaduk setelah tepung masuk?",choices:["Aduk perlahan sampai baru tercampur rata","Kocok sekuat mungkin selama 10 menit","Terus tambahkan tepung sampai kental"],answer:0,hint:"Mengaduk berlebihan dapat membuat tekstur cake lebih padat.",success:"Lovely! Adonan sudah tercampur. Siapkan loyang dan kukusan."},
- {kicker:"STAGE 05 · STEAM",title:"Steam your banana cake",description:"Tuang adonan ke loyang yang sudah diolesi minyak. Kukusan harus sudah panas.",emoji:"🧁",caption:"LET THE MAGIC HAPPEN",question:"Berapa lama perkiraan waktu mengukus cake ini?",choices:["Sekitar 5 menit","Sekitar 30–35 menit","Sekitar 2 jam"],answer:1,hint:"Kukus dengan api sedang. Bungkus tutup kukusan dengan kain bersih agar uap air tidak menetes ke kue. Periksa kematangan dengan tusuk gigi.",success:"Cake selesai dikukus! Minta bantuan orang dewasa saat menangani kukusan panas."},
- {kicker:"STAGE 06 · DECORATE",title:"Decorate & serve",description:"Biarkan cake cukup dingin, lalu tambahkan topping pilihanmu.",emoji:"🍰",caption:"A SWEET FINISH",question:"Kapan waktu yang tepat untuk menghias cake?",choices:["Saat masih sangat panas","Setelah cake cukup dingin","Sebelum adonan dikukus"],answer:1,hint:"Cake yang sudah dingin lebih mudah dihias dan topping tidak cepat meleleh.",success:"Your cake is ready! Kamu berhasil menyelesaikan resep."}
-];
-let current=0,selected=null,score=0,started=false;
 const $=id=>document.getElementById(id);
-function start(){started=true;current=0;selected=null;score=0;render();$("game").scrollIntoView({behavior:"smooth",block:"start"});}
+const recipes=[
+ {name:"Steamed banana cake",time:"50 min",emoji:"🍌",ingredients:[["🍌","Pisang matang","300 g"],["🥚","Telur","2 pcs"],["🍚","Gula pasir","100 g"],["🌾","Tepung terigu","150 g"],["🫗","Minyak sayur","60 ml"],["✨","Baking powder","1 sdt"],["🧂","Garam","Sejumput"]]}
+];
+let stage=0,score=0,completed=[],timer=null,stirCount=0,cutCount=0,oven=0,toppings=[];
+const steps=[
+ {title:"Prepare ingredients",sub:"Tap semua bahan untuk memasukkannya ke meja kerja.",emoji:"🧺"},
+ {title:"Mash the bananas",sub:"Klik pisang 8 kali sampai halus.",emoji:"🍌"},
+ {title:"Mix the batter",sub:"Gerakkan mouse atau jari memutar di dalam mangkuk sampai adonan tercampur.",emoji:"🥣"},
+ {title:"Measure & pour",sub:"Pilih takaran bahan kering yang tepat, lalu tuang ke mangkuk.",emoji:"🌾"},
+ {title:"Steam the cake",sub:"Jaga proses kukus sampai matang. Tekan tombol mulai dan tunggu indikator selesai.",emoji:"♨️"},
+ {title:"Decorate your cake",sub:"Pilih topping favorit untuk menyelesaikan kue.",emoji:"🍓"}
+];
+function updateProgress(){let p=Math.round(stage/6*100);$("progressBar").style.width=p+"%";$("progressPercent").textContent=p+"%";$("progressText").textContent=stage===6?"Recipe completed!":`Stage ${stage+1} of 6`;$("scoreText").textContent=`${score} / 600 points`;}
+function start(){stage=0;score=0;completed=[];stirCount=0;cutCount=0;oven=0;toppings=[];clearInterval(timer);render();$("game").scrollIntoView({behavior:"smooth",block:"start"});}
+function shell(body){const s=steps[stage];$("stageKicker").textContent=`MINI GAME 0${stage+1} · ${["PREPARE","MASH","MIX","MEASURE","STEAM","DECORATE"][stage]}`;$("stageTitle").textContent=s.title;$("stageDescription").textContent=s.sub;$("stageVisual").innerHTML=`<span class="visual-emoji">${s.emoji}</span><span class="visual-caption">LET'S MAKE SOMETHING SWEET</span>`;$("stageBody").innerHTML=body;updateProgress();}
+function next(points=100){score+=points;stage++;render();}
 function render(){
- const pct=Math.round(current/6*100);$("progressBar").style.width=pct+"%";$("progressPercent").textContent=pct+"%";$("scoreText").textContent=`${score} / 600 points`;
- if(!started){$("progressText").textContent="Ready when you are";return;}
- if(current>=stages.length){finish();return;}
- const s=stages[current];$("progressText").textContent=`Stage ${current+1} of 6`;
- $("stageKicker").textContent=s.kicker;$("stageTitle").textContent=s.title;$("stageDescription").textContent=s.description;
- $("stageVisual").innerHTML=`<span class="visual-emoji">${s.emoji}</span><span class="visual-caption">${s.caption}</span>`;
- $("stageBody").innerHTML=`<div class="question">${s.question}</div><div class="choices">${s.choices.map((c,i)=>`<button class="choice ${selected===i?"selected":""}" data-choice="${i}"><span>${String.fromCharCode(65+i)}.</span> ${c}<span class="choice-check">✓</span></button>`).join("")}</div><div class="hint"><b>✦ Baker's tip</b><br>${s.hint}</div><div id="feedback"></div><button class="primary-btn full" id="confirmBtn" ${selected===null?"disabled":""}>Check my answer <span>→</span></button>`;
- document.querySelectorAll("[data-choice]").forEach(btn=>btn.addEventListener("click",()=>{selected=Number(btn.dataset.choice);render();}));
- $("confirmBtn").addEventListener("click",checkAnswer);
+ clearInterval(timer);
+ if(stage>=6){finish();return;}
+ if(stage===0)prepare();if(stage===1)mash();if(stage===2)mix();if(stage===3)measure();if(stage===4)steam();if(stage===5)decorate();
 }
-function checkAnswer(){
- const s=stages[current],feedback=$("feedback");
- if(selected===s.answer){score+=100;feedback.className="feedback good";feedback.textContent="✓ "+s.success;$("scoreText").textContent=`${score} / 600 points`;const btn=$("confirmBtn");btn.textContent=current===5?"See your result ♡":"Next stage →";btn.onclick=()=>{current++;selected=null;render();};}
- else{feedback.className="feedback bad";feedback.textContent="Not quite! Coba baca petunjuknya sekali lagi, lalu pilih jawaban yang paling tepat.";}
+function prepare(){
+ const items=recipes[0].ingredients;
+ shell(`<div class="mini-progress"><span id="taskCount">0 / 7 bahan</span><div class="mini-track"><i id="taskBar"></i></div></div><div class="ingredient-pick-grid">${items.map((x,i)=>`<button class="ingredient-pick" data-ing="${i}"><span>${x[0]}</span><b>${x[1]}</b><small>${x[2]}</small><em>＋</em></button>`).join("")}</div><div class="feedback" id="taskFeedback">Pilih semua bahan untuk mulai baking.</div>`);
+ const picked=new Set();document.querySelectorAll("[data-ing]").forEach(b=>b.onclick=()=>{const i=+b.dataset.ing;if(picked.has(i))return;picked.add(i);b.classList.add("picked");b.querySelector("em").textContent="✓";$("taskCount").textContent=`${picked.size} / 7 bahan`;$("taskBar").style.width=picked.size/7*100+"%";if(picked.size===7){$("taskFeedback").textContent="Hebat! Semua bahan sudah siap di meja.";setTimeout(()=>next(),650);}});
+}
+function mash(){
+ shell(`<div class="play-area mash-area"><button class="big-food" id="mashBtn" aria-label="Mash banana">🍌</button><div class="mini-progress"><span id="mashCount">0 / 8</span><div class="mini-track"><i id="mashBar"></i></div></div><p class="muted">Klik pisang untuk menumbuknya. Teruskan sampai lembut!</p></div>`);
+ $("mashBtn").onclick=()=>{cutCount++;$("mashCount").textContent=`${cutCount} / 8`;$("mashBar").style.width=cutCount/8*100+"%";$("mashBtn").textContent=cutCount>=8?"🍌":"🍌";$("mashBtn").classList.add("squash");setTimeout(()=>$("mashBtn")?.classList.remove("squash"),120);if(cutCount>=8){$("mashBtn").textContent="🥣";setTimeout(()=>next(),550);}};
+}
+function mix(){
+ shell(`<div class="play-area"><div class="mix-bowl" id="mixBowl"><span>🥣</span><i id="mixSpoon">🥄</i></div><div class="mini-progress"><span id="mixCount">0 / 12 putaran</span><div class="mini-track"><i id="mixBar"></i></div></div><p class="muted">Putar mouse atau jari di area mangkuk untuk mengaduk.</p></div>`);
+ const bowl=$("mixBowl");let last=0; bowl.addEventListener("pointermove",e=>{if(!(e.buttons||e.pointerType==="touch"))return;let a=Math.atan2(e.clientY-bowl.getBoundingClientRect().top-bowl.clientHeight/2,e.clientX-bowl.getBoundingClientRect().left-bowl.clientWidth/2);if(last&&Math.abs(a-last)>0.45){stirCount++;$("mixCount").textContent=`${Math.min(stirCount,12)} / 12 putaran`;$("mixBar").style.width=Math.min(stirCount/12*100,100)+"%";$("mixSpoon").style.transform=`rotate(${stirCount*55}deg)`;if(stirCount>=12)setTimeout(()=>next(),500);}last=a;});
+}
+function measure(){
+ shell(`<div class="measure-list"><div class="measure-row"><span>🌾 Tepung terigu</span><div><button data-measure="wrong">100 g</button><button data-measure="right">150 g</button><button data-measure="wrong">250 g</button></div></div><div class="measure-row"><span>🍚 Gula pasir</span><div><button data-measure="wrong">50 g</button><button data-measure="right">100 g</button><button data-measure="wrong">200 g</button></div></div><div class="measure-row"><span>✨ Baking powder</span><div><button data-measure="right">1 sdt</button><button data-measure="wrong">1 sdm</button><button data-measure="wrong">3 sdm</button></div></div></div><div class="feedback" id="measureFeedback">Pilih takaran yang sesuai resep pada ketiga bahan.</div>`);
+ let done=new Set();document.querySelectorAll("[data-measure]").forEach(b=>b.onclick=()=>{let row=b.closest(".measure-row"),idx=[...document.querySelectorAll(".measure-row")].indexOf(row);if(b.dataset.measure==="right"){if(done.has(idx))return;done.add(idx);b.classList.add("correct");row.querySelectorAll("button").forEach(x=>x.disabled=true);$("measureFeedback").textContent=`${done.size} dari 3 takaran sudah benar.`;if(done.size===3)setTimeout(()=>next(),650);}else{b.classList.add("wrong-answer");$("measureFeedback").textContent="Takaran belum tepat. Coba cek recipe card di samping!";setTimeout(()=>b.classList.remove("wrong-answer"),450);}});
+}
+function steam(){
+ shell(`<div class="play-area steam-area"><div class="steamer">♨️<span id="steamCake">🧁</span></div><div class="mini-progress"><span id="steamLabel">Kukusan belum dimulai</span><div class="mini-track"><i id="steamBar"></i></div></div><button class="primary-btn full" id="steamBtn">Mulai mengukus</button><p class="muted">Simulasi waktu memasak. Di dapur sungguhan, minta bantuan orang dewasa saat memakai kukusan panas.</p></div>`);
+ $("steamBtn").onclick=()=>{let btn=$("steamBtn");btn.disabled=true;btn.textContent="Sedang mengukus…";let t=0;timer=setInterval(()=>{t++;$("steamBar").style.width=t/8*100+"%";$("steamLabel").textContent=`Proses mengukus ${Math.round(t/8*100)}%`;if(t>=8){clearInterval(timer);$("steamCake").textContent="🎂";$("steamLabel").textContent="Matang sempurna!";btn.disabled=false;btn.textContent="Angkat kue →";btn.onclick=()=>next();}},450);};
+}
+function decorate(){
+ const opts=[["🍓","Strawberry"],["🍫","Chocolate"],["🍒","Cherry"],["🥥","Coconut"],["🫐","Blueberry"],["🍯","Honey"]];
+ shell(`<div class="cake-preview" id="cakePreview">🎂<div id="cakeToppings"></div></div><p class="muted">Pilih minimal 2 topping untuk menghias cake-mu.</p><div class="topping-grid">${opts.map((x,i)=>`<button class="topping" data-top="${i}"><span>${x[0]}</span><small>${x[1]}</small></button>`).join("")}</div><button class="primary-btn full" id="serveBtn" disabled>Sajikan kue ♡</button>`);
+ document.querySelectorAll("[data-top]").forEach(b=>b.onclick=()=>{let i=+b.dataset.top;if(toppings.includes(i)){toppings=toppings.filter(x=>x!==i);b.classList.remove("picked");}else{toppings.push(i);b.classList.add("picked");} $("cakeToppings").textContent=toppings.map(i=>opts[i][0]).join(" ");$("serveBtn").disabled=toppings.length<2;});
+ $("serveBtn").onclick=()=>{score+=Math.min(toppings.length,4)*10;finish();};
 }
 function finish(){
- $("progressBar").style.width="100%";$("progressPercent").textContent="100%";$("progressText").textContent="Recipe completed!";
- $("stageKicker").textContent="A LITTLE BAKING ACHIEVEMENT";$("stageTitle").textContent="You did it, little baker!";$("stageDescription").textContent="Kamu sudah menyelesaikan semua tahap steamed banana cake. Semoga jadi inspirasi untuk mencoba resep aslinya di rumah.";
- $("stageVisual").innerHTML='<span class="visual-emoji">🎂</span><span class="visual-caption">FRESHLY BAKED WITH LOVE</span>';
- $("stageBody").innerHTML=`<div class="recipe-mini"><span>🏆</span><div><b>Sweet baker achievement</b><small>Perfect score · ${score} points earned</small></div></div><button class="primary-btn full" id="againBtn">Bake another round <span>♡</span></button>`;
- $("againBtn").addEventListener("click",start);$("scoreText").textContent=`${score} / 600 points`;
+ clearInterval(timer);$("progressBar").style.width="100%";$("progressPercent").textContent="100%";$("progressText").textContent="Recipe completed!";$("scoreText").textContent=`${score} / 640 points`;$("stageKicker").textContent="SWEET BAKER · RECIPE COMPLETE";$("stageTitle").textContent="You made it, little baker!";$("stageDescription").textContent="Steamed banana cake selesai dibuat. Setiap langkah berhasil kamu selesaikan!";$("stageVisual").innerHTML='<span class="visual-emoji">🎂</span><span class="visual-caption">FRESHLY BAKED WITH LOVE</span>';$("stageBody").innerHTML=`<div class="result-card"><div class="result-stars">★★★★★</div><b>Sweet Bakery Master</b><p>${score} points · 6 mini games completed</p><small>Steamed banana cake · 8 slices</small></div><button class="primary-btn full" id="againBtn">Play again <span>♡</span></button>`;$("againBtn").onclick=start;
 }
-$("startBtn").addEventListener("click",start);$("beginBtn").addEventListener("click",()=>{started=true;render();});
+$("startBtn").addEventListener("click",start);$("beginBtn").addEventListener("click",start);
