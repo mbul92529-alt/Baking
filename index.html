@@ -1,93 +1,43 @@
 <!doctype html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fff7f0">
-  <title>Sweet Bakery Studio ♡</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f7d9c5">
+<title>Sweet Bakery — Cooking Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="page-shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="Sweet Bakery Studio home"><span class="brand-mark">♡</span><span>sweet bakery <small>STUDIO</small></span></a>
-      <div class="top-pill"><span class="sparkle">✦</span> YOUR LITTLE BAKING WORLD</div>
-    </header>
-
-    <main>
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow">A LITTLE JOY IN EVERY RECIPE</p>
-          <h1>Let's make<br><em>something sweet.</em></h1>
-          <p class="hero-description">Belajar baking lewat permainan yang santai, cantik, dan menyenangkan. Ikuti resep sungguhan, satu langkah demi satu langkah.</p>
-          <button class="primary-btn" id="startBtn">Start baking <span>♡</span></button>
-          <div class="hero-meta"><span>✧ 6 baking stages</span><span>✧ Real recipe</span><span>✧ Cozy mood</span></div>
-        </div>
-        <div class="hero-art">
-          <div class="art-blob"></div>
-          <div class="hero-image" role="img" aria-label="Banana cake with cream and strawberries"></div>
-          <div class="floating-note note-top">freshly baked ♡</div>
-          <div class="floating-note note-bottom">made with love</div>
-          <span class="decor decor-one">✿</span><span class="decor decor-two">✧</span>
-        </div>
-      </section>
-
-      <section class="game-layout" id="game">
-        <div class="game-main">
-          <div class="section-heading">
-            <div><p class="eyebrow">TODAY'S LITTLE PROJECT</p><h2>Banana cake day</h2></div>
-            <div class="level-tag">LEVEL 01 <span>✦</span></div>
-          </div>
-          <div class="progress-wrap"><div class="progress-label"><span id="progressText">Ready when you are</span><b id="progressPercent">0%</b></div><div class="progress-track"><div id="progressBar"></div></div></div>
-
-          <article class="stage-card" id="stageCard">
-            <div class="stage-visual" id="stageVisual"><span class="visual-emoji">🧺</span><span class="visual-caption">LET'S GET STARTED</span></div>
-            <div class="stage-content">
-              <div class="stage-kicker" id="stageKicker">YOUR FIRST RECIPE</div>
-              <h3 id="stageTitle">Welcome, little baker!</h3>
-              <p id="stageDescription">Siapkan apron-mu. Kita akan membuat steamed banana cake yang lembut dan harum.</p>
-              <div id="stageBody" class="stage-body">
-                <div class="recipe-mini"><span>🍌</span><div><b>Steamed banana cake</b><small>Persiapan 15 menit · Kukus 30–35 menit</small></div></div>
-                <button class="primary-btn full" id="beginBtn">Begin the recipe <span>→</span></button>
-              </div>
-            </div>
-          </article>
-          <div class="game-footer"><span>♡ Take your time. Baking is an art.</span><span id="scoreText">0 / 600 points</span></div>
-        </div>
-
-        <aside class="recipe-sidebar">
-          <div class="sidebar-title"><div><p class="eyebrow">YOUR BAKING NOTES</p><h3>Recipe card</h3></div><span class="recipe-icon">📖</span></div>
-          <div class="recipe-photo"></div>
-          <h4>Steamed banana cake</h4>
-          <p class="muted">Soft, fluffy & naturally sweet.</p>
-          <div class="recipe-stats"><span>◷ 50 min</span><span>♧ 8 slices</span></div>
-          <div class="ingredient-title">INGREDIENTS <span>8 servings</span></div>
-          <ul class="ingredient-list">
-            <li><span>Ripe bananas</span><b>300 g</b></li><li><span>Eggs</span><b>2 pcs</b></li>
-            <li><span>Granulated sugar</span><b>100 g</b></li><li><span>Wheat flour</span><b>150 g</b></li>
-            <li><span>Vegetable oil</span><b>60 ml</b></li><li><span>Baking powder</span><b>1 tsp</b></li>
-            <li><span>Salt</span><b>a pinch</b></li>
-          </ul>
-          <div class="tip-box"><span>✦</span><p><b>Baker's note</b><br>Ukur bahan terlebih dahulu agar proses baking lebih mudah.</p></div>
-        </aside>
-      </section>
-
-      <section class="method-section">
-        <div><p class="eyebrow">FROM MIXING BOWL TO YOUR TABLE</p><h2>Real recipe, real skills.</h2><p class="muted">Setiap tahap permainan mengikuti urutan dasar pembuatan kue yang sesungguhnya.</p></div>
-        <div class="method-grid">
-          <div><span>01</span><b>Prepare</b><small>Ukur dan siapkan bahan.</small></div>
-          <div><span>02</span><b>Mix</b><small>Campurkan bahan basah.</small></div>
-          <div><span>03</span><b>Fold</b><small>Aduk bahan kering perlahan.</small></div>
-          <div><span>04</span><b>Steam</b><small>Kukus hingga matang.</small></div>
-        </div>
-      </section>
-    </main>
-    <footer>Made with <span>♡</span> for little bakers · Sweet Bakery Studio</footer>
+<div class="game-screen">
+<header class="hud">
+ <div class="brand"><span class="brand-icon">🍰</span><div><b>SWEET BAKERY</b><small>COOKING ADVENTURE</small></div></div>
+ <div class="quest"><span class="quest-icon">📋</span><div><small>TODAY'S CHALLENGE</small><b>Steamed Banana Cake</b></div></div>
+ <div class="hud-right"><div class="level">⭐ LEVEL 01</div><div class="score">🏆 <b id="score">000</b></div><button id="soundBtn" class="sound" aria-label="Toggle sound">🔊</button></div>
+</header>
+<main class="game-world">
+ <div class="world-top"><div class="stage-pill"><span id="stageNo">DAY 1 · STEP 1/6</span><b id="stageName">GET READY!</b></div><div class="progress"><div id="progressFill"></div></div><div class="progress-count" id="progressCount">0%</div></div>
+ <section class="kitchen" id="kitchen">
+  <div class="window"><div class="sun"></div><div class="window-cross"></div><div class="cloud">☁️</div></div>
+  <div class="shelf"><span>🪴</span><span>🍯</span><span>🥛</span><span>🧂</span><span>🌼</span></div>
+  <div class="wall-clock">🕒</div>
+  <div class="character" id="character"><div class="chef-hat">♨</div><div class="face">😊</div><div class="body">👩🏻‍🍳</div><div class="speech" id="speech">Hi baker! Let's make something yummy!</div></div>
+  <div class="counter">
+   <div class="counter-top"></div>
+   <div class="counter-front"></div>
+   <div class="work-zone" id="workZone">
+    <div class="prop prop-left" id="propLeft">🧺</div><div class="main-prop" id="mainProp">🍌</div><div class="prop prop-right" id="propRight">🥣</div>
+   </div>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js"></script>
-</body>
-</html>
+  <div class="floor"></div>
+  <div class="sparkle s1">✦</div><div class="sparkle s2">✧</div><div class="sparkle s3">✦</div>
+ </section>
+ <section class="game-panel">
+  <div class="instruction"><div class="instruction-icon" id="instructionIcon">👩🏻‍🍳</div><div><small id="stepLabel">LET'S START COOKING</small><h1 id="title">Welcome to your bakery!</h1><p id="description">Siapkan bahan-bahan untuk membuat steamed banana cake. Tap tombol mulai untuk bermain!</p></div></div>
+  <div class="interaction" id="interaction"><button class="big-button" id="startBtn">LET'S COOK! <span>➜</span></button></div>
+  <div class="panel-bottom"><span>💡 <span id="hint">Ikuti instruksi dan selesaikan setiap mini game.</span></span><span id="taskProgress">READY</span></div>
+ </section>
+ <footer class="game-footer"><span>♡ SWEET BAKERY WORLD</span><span>Use mouse or touch to play</span><span>PAUSE <button id="restartBtn">↻</button></span></footer>
+</main>
+</div>
+<div class="modal hidden" id="modal"><div class="modal-card"><div class="modal-emoji" id="modalEmoji">🎉</div><h2 id="modalTitle">Amazing work!</h2><p id="modalText">Your cake is ready!</p><div class="stars">⭐ ⭐ ⭐</div><button id="playAgain" class="big-button">PLAY AGAIN ↻</button></div></div>
+<script src="script.js"></script>
+</body></html>
