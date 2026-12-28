@@ -34,3 +34,40 @@ window.addEventListener("blur",()=>{heldKeys.clear();stopWalk();});
 document.querySelectorAll(".mobile-pad [data-dir]").forEach(b=>{const map={up:"w",down:"s",left:"a",right:"d"};const down=e=>{e.preventDefault();heldKeys.add(map[b.dataset.dir]);startMoveLoop();};const up=e=>{e.preventDefault();heldKeys.delete(map[b.dataset.dir]);if(!heldKeys.size)stopWalk();};b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointerleave",up);b.addEventListener("pointercancel",up);});
 $("mobileInteract").addEventListener("click",interact);
 placePlayer();
+
+/* Stable movement and interaction controls */
+let playerX=39,playerY=39;
+const player=$("character"),kitchen=$("kitchen");
+function placePlayer(){player.style.left=playerX+"%";player.style.top=playerY+"%";}
+function movePlayer(dx,dy){playerX=Math.max(2,Math.min(75,playerX+dx));playerY=Math.max(10,Math.min(56,playerY+dy));placePlayer();player.classList.add("walking");clearTimeout(window.playerWalkStop);window.playerWalkStop=setTimeout(()=>player.classList.remove("walking"),140);}
+function interact(){
+ const primary=$("go")||$("serve")||$("steamBtn")||$("newDay");
+ if(primary&&!primary.disabled){primary.click();return;}
+ const target=$("interaction").querySelector(".ingredient:not(.done),.round-action,.product-choice,.measure-options button:not(:disabled),.topping:not(.selected)");
+ if(target){target.click();return;}
+ $("speech").textContent="Choose an action on the counter!";
+}
+const keyDirections={w:[0,-2.1],arrowup:[0,-2.1],s:[0,2.1],arrowdown:[0,2.1],a:[-2.1,0],arrowleft:[-2.1,0],d:[2.1,0],arrowright:[2.1,0]};
+window.addEventListener("keydown",e=>{
+ const key=e.key.toLowerCase();
+ if(key==="e"||key===" "){e.preventDefault();if(!e.repeat)interact();return;}
+ const dir=keyDirections[key];if(!dir)return;
+ e.preventDefault();movePlayer(dir[0],dir[1]);
+});
+kitchen.addEventListener("click",e=>{
+ if(e.target.closest("button")||e.target.closest(".mobile-pad"))return;
+ const r=kitchen.getBoundingClientRect();
+ playerX=Math.max(2,Math.min(75,(e.clientX-r.left)/r.width*100-5));
+ playerY=Math.max(10,Math.min(56,(e.clientY-r.top)/r.height*100-12));
+ placePlayer();player.classList.add("walking");setTimeout(()=>player.classList.remove("walking"),160);
+});
+document.querySelectorAll(".mobile-pad [data-dir]").forEach(button=>{
+ const directions={up:[0,-2.5],down:[0,2.5],left:[-2.5,0],right:[2.5,0]};
+ let timer=null;
+ const move=()=>{const d=directions[button.dataset.dir];movePlayer(d[0],d[1]);};
+ const start=e=>{e.preventDefault();move();timer=setInterval(move,110);};
+ const stop=e=>{if(e)e.preventDefault();clearInterval(timer);timer=null;player.classList.remove("walking");};
+ button.addEventListener("pointerdown",start);button.addEventListener("pointerup",stop);button.addEventListener("pointercancel",stop);button.addEventListener("pointerleave",stop);
+});
+$("mobileInteract").addEventListener("click",interact);
+placePlayer();
