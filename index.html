@@ -42,6 +42,24 @@
 </main>
 </div>
 <div class="modal hidden" id="modal"><div class="modal-card"><div class="modal-emoji" id="modalEmoji">🎉</div><h2 id="modalTitle">Amazing work!</h2><p id="modalText">Your cake is ready!</p><div class="stars">⭐ ⭐ ⭐</div><button id="playAgain" class="big-button">PLAY AGAIN ↻</button></div></div>
-<script src="script.js?v=20261228-4"></script>
+<script src="script.js?v=20261228-5"></script>
 
+<script>
+(function(){
+ function bindStart(){
+  document.addEventListener("click",function(e){
+   var b=e.target&&e.target.closest?e.target.closest("#go,#startBtn"):null;
+   if(!b)return;
+   e.preventDefault();
+   if(typeof window.startSweetBakery==="function") window.startSweetBakery();
+   else {
+    var d=document.getElementById("description");
+    if(d)d.textContent="Game belum siap dimuat. Muat ulang halaman (Ctrl + Shift + R).";
+   }
+  },true);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bindStart);
+ else bindStart();
+})();
+</script>
 </body></html>
